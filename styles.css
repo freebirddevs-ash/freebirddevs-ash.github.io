@@ -63,11 +63,45 @@ p { margin: 0; }
 .status { display: inline-flex; align-items: center; gap: 0.55rem; margin-top: 1.4rem; font-size: 0.93rem; color: var(--ink-soft); }
 .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--red); animation: pulse 2.6s ease-out infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 59, 31, 0.4); } 80%, 100% { box-shadow: 0 0 0 0.6rem rgba(255, 59, 31, 0); } }
-/* The app icon, large: the page's one piece of colour */
-.tile { justify-self: center; width: min(62vw, 19rem); aspect-ratio: 1; border-radius: 22.5%; background: var(--red); display: grid; place-items: center; box-shadow: 0 2.2rem 3.5rem -1.8rem rgba(255, 59, 31, 0.55); animation: lift 0.9s cubic-bezier(.2, .7, .2, 1) both; }
+/* The app icon, large, with the flock circling its top like a halo */
+.tile-wrap { --t: min(46vw, 17rem); --T: 52s; position: relative; justify-self: center; width: var(--t); margin-block: calc(var(--t) * 0.3) 0; }
+.tile { position: relative; z-index: 2; width: 100%; aspect-ratio: 1; border-radius: 22.5%; background: var(--red); display: grid; place-items: center; box-shadow: 0 2.2rem 3.5rem -1.8rem rgba(255, 59, 31, 0.55); animation: lift 0.9s cubic-bezier(.2, .7, .2, 1) both; }
 .tile svg { width: 66%; height: 66%; }
 @keyframes lift { from { opacity: 0; transform: translateY(18px) rotate(-4deg); } to { opacity: 1; transform: none; } }
-@media (max-width: 51.99rem) { .tile { order: -1; justify-self: start; width: 6.5rem; box-shadow: 0 1.2rem 2rem -1.2rem rgba(255, 59, 31, 0.55); } }
+@media (max-width: 51.99rem) { .tile-wrap { --t: 8.5rem; order: -1; justify-self: start; margin-inline-start: calc(var(--t) * 0.42); } .tile { box-shadow: 0 1.2rem 2rem -1.2rem rgba(255, 59, 31, 0.55); } }
+/* Each bird goes side to side and, a quarter turn out of step, up and down: together an ellipse.
+   Birds on the near side fly right, in front of the icon; on the far side they turn, shrink and pass behind it. */
+.halo { position: absolute; left: 50%; top: 2%; width: 0; height: 0; }
+.fb { position: absolute; left: 0; top: 0; z-index: 3; animation: hx calc(var(--T) / 2) cubic-bezier(.37, 0, .63, 1) infinite alternate, hz var(--T) step-end infinite; }
+.fy { display: block; animation: hy calc(var(--T) / 2) cubic-bezier(.37, 0, .63, 1) infinite alternate; }
+.fb svg { display: block; width: calc(var(--t) * 0.3); margin: calc(var(--t) * -0.13) 0 0 calc(var(--t) * -0.15); overflow: visible; animation: hf var(--T) step-end infinite; filter: drop-shadow(0 .25rem .35rem rgba(11, 11, 12, .16)); }
+@keyframes hx { from { transform: translateX(calc(var(--t) * -0.72)); } to { transform: translateX(calc(var(--t) * 0.72)); } }
+@keyframes hy { from { transform: translateY(calc(var(--t) * -0.2)) scale(.62); } to { transform: translateY(calc(var(--t) * 0.12)) scale(1); } }
+@keyframes hz { 0% { z-index: 3; } 50% { z-index: 1; } }
+@keyframes hf { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+.b1, .b1 svg { animation-delay: 0.00s; } .b1 .fy { animation-delay: -13.00s; }
+.b2, .b2 svg { animation-delay: -5.20s; } .b2 .fy { animation-delay: -18.20s; }
+.b3, .b3 svg { animation-delay: -10.40s; } .b3 .fy { animation-delay: -23.40s; }
+.b4, .b4 svg { animation-delay: -15.60s; } .b4 .fy { animation-delay: -28.60s; }
+.b5, .b5 svg { animation-delay: -20.80s; } .b5 .fy { animation-delay: -33.80s; }
+.b6, .b6 svg { animation-delay: -26.00s; } .b6 .fy { animation-delay: -39.00s; }
+.b7, .b7 svg { animation-delay: -31.20s; } .b7 .fy { animation-delay: -44.20s; }
+.b8, .b8 svg { animation-delay: -36.40s; } .b8 .fy { animation-delay: -49.40s; }
+.b9, .b9 svg { animation-delay: -41.60s; } .b9 .fy { animation-delay: -54.60s; }
+.b10, .b10 svg { animation-delay: -46.80s; } .b10 .fy { animation-delay: -59.80s; }
+@media (prefers-reduced-motion: reduce) {
+  .fb, .fy, .fb svg { animation: none !important; }
+  .b1 { transform: translate(calc(var(--t) * -0.720), calc(var(--t) * -0.040)) scale(0.81); z-index: 3; }
+  .b2 { transform: translate(calc(var(--t) * -0.582), calc(var(--t) * 0.054)) scale(0.92); z-index: 3; }
+  .b3 { transform: translate(calc(var(--t) * -0.222), calc(var(--t) * 0.112)) scale(0.99); z-index: 3; }
+  .b4 { transform: translate(calc(var(--t) * 0.222), calc(var(--t) * 0.112)) scale(0.99); z-index: 3; }
+  .b5 { transform: translate(calc(var(--t) * 0.582), calc(var(--t) * 0.054)) scale(0.92); z-index: 3; }
+  .b6 { transform: translate(calc(var(--t) * 0.720), calc(var(--t) * -0.040)) scale(0.81); z-index: 3; }
+  .b7 { transform: translate(calc(var(--t) * 0.582), calc(var(--t) * -0.134)) scale(0.70); z-index: 1; } .b7 svg { transform: scaleX(-1); }
+  .b8 { transform: translate(calc(var(--t) * 0.222), calc(var(--t) * -0.192)) scale(0.63); z-index: 1; } .b8 svg { transform: scaleX(-1); }
+  .b9 { transform: translate(calc(var(--t) * -0.222), calc(var(--t) * -0.192)) scale(0.63); z-index: 1; } .b9 svg { transform: scaleX(-1); }
+  .b10 { transform: translate(calc(var(--t) * -0.582), calc(var(--t) * -0.134)) scale(0.70); z-index: 1; } .b10 svg { transform: scaleX(-1); }
+}
 
 /* Sections */
 .how, .get { padding-block: clamp(3.5rem, 8vw, 5.5rem); }
