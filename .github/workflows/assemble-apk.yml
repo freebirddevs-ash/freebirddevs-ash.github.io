@@ -1,0 +1,27 @@
+# Puts the Android test file together from the pieces attached to the release, checks it
+# against its known fingerprint, attaches the whole file, and removes the pieces.
+name: Assemble Android file
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/assemble-apk.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: android-test-1
+      SHA: 7d8f8925c3896416cd6a016a95e45b6931051e76cd781b7e23abc96494409337
+    steps:
+      - name: Join, check and attach
+        run: |
+          mkdir parts && cd parts
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p 'apkpart-*'
+          ls -la
+          cat $(ls apkpart-* | sort) > ../Freebird-Call-test.apk
+          cd ..
+          echo "$SHA  Freebird-Call-test.apk" | sha256sum -c -
+          gh release upload "$TAG" Freebird-Call-test.apk -R "$GITHUB_REPOSITORY" --clobber
+          for f in parts/apkpart-*; do gh release delete-asset "$TAG" "$(basename "$f")" -R "$GITHUB_REPOSITORY" -y; done
