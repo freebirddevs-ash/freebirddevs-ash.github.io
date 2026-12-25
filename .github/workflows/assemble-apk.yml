@@ -13,7 +13,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: android-test-1
-      SHA: 7d8f8925c3896416cd6a016a95e45b6931051e76cd781b7e23abc96494409337
+      SHA: cb738f680222181b56b54c3fcff56b34f1b705454b3698c8ed9462f073418b09
     steps:
       - name: Join, check and attach
         run: |
