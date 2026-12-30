@@ -1,5 +1,5 @@
-# Puts the Android test file together from the pieces attached to the release, checks it
-# against its known fingerprint, attaches the whole file, and removes the pieces.
+# Puts the Android file together from the pieces attached to the draft release, checks it against
+# its known fingerprint, attaches the whole file, removes the pieces and makes the release public.
 name: Assemble Android file
 on:
   workflow_dispatch:
@@ -12,16 +12,18 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: android-test-1
-      SHA: d0c85df918a95067cb852b64f74c106ff05e904db73208c588d00db1eeb1ddab
+      TAG: android-1.1.0
+      FILE: Freebird-Call-1.1.0.apk
+      SHA: 942a71322023160434efd2ae4c3d0ec57db780d31862f054c4abf6d63e3b224d
     steps:
-      - name: Join, check and attach
+      - name: Join, check, attach and publish
         run: |
           mkdir parts && cd parts
           gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p 'apkpart-*'
           ls -la
-          cat $(ls apkpart-* | sort) > ../Freebird-Call-test.apk
+          cat $(ls apkpart-* | sort) > "../$FILE"
           cd ..
-          echo "$SHA  Freebird-Call-test.apk" | sha256sum -c -
-          gh release upload "$TAG" Freebird-Call-test.apk -R "$GITHUB_REPOSITORY" --clobber
+          echo "$SHA  $FILE" | sha256sum -c -
+          gh release upload "$TAG" "$FILE" -R "$GITHUB_REPOSITORY" --clobber
           for f in parts/apkpart-*; do gh release delete-asset "$TAG" "$(basename "$f")" -R "$GITHUB_REPOSITORY" -y; done
+          gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false
