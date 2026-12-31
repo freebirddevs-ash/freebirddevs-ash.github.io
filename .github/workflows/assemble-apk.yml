@@ -18,12 +18,19 @@ jobs:
     steps:
       - name: Join, check, attach and publish
         run: |
-          mkdir parts && cd parts
-          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p 'apkpart-*'
-          ls -la
-          cat $(ls apkpart-* | sort) > "../$FILE"
-          cd ..
-          echo "$SHA  $FILE" | sha256sum -c -
-          gh release upload "$TAG" "$FILE" -R "$GITHUB_REPOSITORY" --clobber
-          for f in parts/apkpart-*; do gh release delete-asset "$TAG" "$(basename "$f")" -R "$GITHUB_REPOSITORY" -y; done
-          gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false
+          # every step can be repeated, so a run that GitHub interrupted is simply run again
+          again() { for n in 1 2 3 4 5; do "$@" && return 0; echo "try $n failed"; sleep $((n * 5)); done; return 1; }
+          have() { gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name'; }
+          if have | grep -qxF "$FILE" && gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$FILE" -O whole.apk --clobber && echo "$SHA  whole.apk" | sha256sum -c -; then
+            echo "The whole file is already attached."
+          else
+            mkdir parts && again gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p 'apkpart-*' -D parts --clobber
+            ls -la parts
+            cat $(ls parts/apkpart-* | sort) > "$FILE"
+            echo "$SHA  $FILE" | sha256sum -c -
+            again gh release upload "$TAG" "$FILE" -R "$GITHUB_REPOSITORY" --clobber
+          fi
+          for f in $(have | grep '^apkpart-' || true); do
+            again gh release delete-asset "$TAG" "$f" -R "$GITHUB_REPOSITORY" -y || { have | grep -qxF "$f" && exit 1; }
+          done
+          again gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false
