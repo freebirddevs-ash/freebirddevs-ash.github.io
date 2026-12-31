@@ -12,9 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: android-1.1.0
-      FILE: Freebird-Call-1.1.0.apk
-      SHA: 942a71322023160434efd2ae4c3d0ec57db780d31862f054c4abf6d63e3b224d
+      TAG: android-1.1.1
+      FILE: Freebird-Call-1.1.1.apk
+      SHA: 0701fa5a7240320a5e0b963b214c6fb8efd93241719026e22040e0d12d1ff0ec
     steps:
       - name: Join, check, attach and publish
         run: |
